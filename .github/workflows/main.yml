@@ -7,31 +7,49 @@ on:
     paths:
       - ".github/workflows/main.yml"
 
+permissions:
+  contents: read
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout WHITE AI
         uses: actions/checkout@v4
 
-      - name: Install Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
 
-      - name: Install Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
 
-      - name: Create WHITE AI Android project
+      - name: Validate website address
+        env:
+          WHITE_AI_URL: ${{ vars.WHITE_AI_URL }}
+        run: |
+          node -e '
+          const u = process.env.WHITE_AI_URL;
+          if (!u) throw new Error("WHITE_AI_URL is missing. Add it in GitHub Settings > Secrets and variables > Actions > Variables.");
+          const url = new URL(u);
+          if (url.protocol !== "https:") throw new Error("WHITE_AI_URL must use HTTPS.");
+          console.log("Website address validated:", url.origin);
+          '
+
+      - name: Create Android application
+        env:
+          WHITE_AI_URL: ${{ vars.WHITE_AI_URL }}
         run: |
           mkdir white-ai-android
           cd white-ai-android
 
           npm init -y
+
           npm install @capacitor/core@7 @capacitor/android@7
           npm install -D @capacitor/cli@7
 
@@ -44,36 +62,64 @@ jobs:
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <title>WHITE AI</title>
+            <style>
+              body {
+                background: #080b14;
+                color: white;
+                font-family: Arial, sans-serif;
+                display: grid;
+                place-items: center;
+                min-height: 90vh;
+                text-align: center;
+              }
+            </style>
           </head>
           <body>
             <h2>WHITE AI</h2>
-            <p>Connecting to WHITE AI...</p>
+            <p>Connecting to your AI platform...</p>
           </body>
           </html>
           EOF
 
-          cat > capacitor.config.json <<'EOF'
-          {
-            "appId": "com.whiteai.app",
-            "appName": "WHITE AI",
-            "webDir": "www",
-            "server": {
-              "url": "${{ vars.WHITE_AI_URL }}",
-              "cleartext": false
+          node <<'NODE'
+          const fs = require("fs");
+          const url = new URL(process.env.WHITE_AI_URL);
+
+          const config = {
+            appId: "com.whiteai.app",
+            appName: "WHITE AI",
+            webDir: "www",
+            server: {
+              url: url.origin + url.pathname + url.search,
+              cleartext: false,
+              allowNavigation: [url.hostname]
             }
-          }
-          EOF
+          };
+
+          fs.writeFileSync(
+            "capacitor.config.json",
+            JSON.stringify(config, null, 2)
+          );
+          NODE
 
           npx cap add android
           npx cap sync android
 
-      - name: Build APK
+      - name: Ensure internet permission
+        run: |
+          cd white-ai-android
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+
+          grep -q 'android.permission.INTERNET' "$MANIFEST" || \
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.INTERNET" />' "$MANIFEST"
+
+      - name: Build WHITE AI APK
         run: |
           cd white-ai-android/android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Upload WHITE AI APK
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: WHITE-AI-APK
