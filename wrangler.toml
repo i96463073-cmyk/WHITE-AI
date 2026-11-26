@@ -1,28 +1,16 @@
-# ==============================================================================
-# WHITE AI — Cloudflare Workers / OpenNext + D1 Deployment Configuration
-# Review README.md for step-by-step Cloudflare deployment commands.
-# Set private secrets with: wrangler secret put TWELVE_DATA_API_KEY
-# ==============================================================================
 
 name = "white-ai-terminal"
 main = ".open-next/worker.js"
-compatibility_date = "2026-01-01"
+compatibility_date = "2026-11-26"
 compatibility_flags = ["nodejs_compat"]
+upload_source_maps = true
 
 [assets]
 directory = ".open-next/assets"
 binding = "ASSETS"
 
-# Cloudflare D1 persistent storage binding (create with: wrangler d1 create white-ai-db)
-[[d1_databases]]
-binding = "DB"
-database_name = "white-ai-db"
-database_id = "REPLACE_WITH_YOUR_CLOUDFLARE_D1_DATABASE_ID"
-migrations_dir = "database/migrations"
-
-# Optional scheduled Cron Trigger (every 15 minutes during FX trading days)
-# [triggers]
-# crons = ["*/15 * * * 1-5"]
+[observability]
+enabled = true
 
 [vars]
 APP_TIMEZONE = "Africa/Nairobi"
