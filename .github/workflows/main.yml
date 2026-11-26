@@ -1,0 +1,81 @@
+
+name: Build WHITE AI Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/main.yml"
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Get source code
+        uses: actions/checkout@v4
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Create WHITE AI Android project
+        run: |
+          mkdir white-ai-android
+          cd white-ai-android
+
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install -D @capacitor/cli@7
+
+          mkdir www
+
+          cat > www/index.html <<'EOF'
+          <!DOCTYPE html>
+          <html>
+          <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <title>WHITE AI</title>
+          </head>
+          <body>
+            <h2>WHITE AI</h2>
+            <p>Connecting to WHITE AI...</p>
+          </body>
+          </html>
+          EOF
+
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.whiteai.app",
+            "appName": "WHITE AI",
+            "webDir": "www",
+            "server": {
+              "url": "${{ vars.WHITE_AI_URL }}",
+              "cleartext": false
+            }
+          }
+          EOF
+
+          npx cap add android
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          cd white-ai-android/android
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload WHITE AI APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WHITE-AI-APK
+          path: white-ai-android/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
