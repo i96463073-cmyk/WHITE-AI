@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState } from "react";
@@ -32,6 +33,7 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
   const handleSave = async () => {
     setSaving(true);
     setFeedback(null);
+
     try {
       const res = await fetch("/api/settings", {
         method: "PUT",
@@ -49,11 +51,13 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
           preferredProvider: form.preferredProvider,
         }),
       });
+
       const json = await res.json();
+
       if (!res.ok || !json.ok) {
         setFeedback(json.error || "Failed to save settings.");
       } else {
-        setFeedback("Settings persisted to PostgreSQL and applied to analytical engine.");
+        setFeedback("Settings saved to Cloudflare D1 and applied to analytical engine.");
         onSaved(json.settings);
       }
     } catch {
@@ -74,6 +78,7 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               Analytical Engine & Risk Guard Settings
             </h3>
           </div>
+
           <span className="font-mono text-[10px] text-[#64748B]">
             Strategy {form.activeStrategyVersion}
           </span>
@@ -90,11 +95,15 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               max={95}
               value={form.minConfluenceThreshold}
               onChange={(e) =>
-                setForm({ ...form, minConfluenceThreshold: Number(e.target.value) || 68 })
+                setForm({
+                  ...form,
+                  minConfluenceThreshold: Number(e.target.value) || 68,
+                })
               }
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             />
           </div>
+
           <div>
             <label className="text-[10px] uppercase text-[#64748B]">
               Minimum Risk : Reward Ratio
@@ -106,11 +115,15 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               step={0.1}
               value={form.minRiskReward}
               onChange={(e) =>
-                setForm({ ...form, minRiskReward: Number(e.target.value) || 1.8 })
+                setForm({
+                  ...form,
+                  minRiskReward: Number(e.target.value) || 1.8,
+                })
               }
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             />
           </div>
+
           <div>
             <label className="text-[10px] uppercase text-[#64748B]">
               Pre-News Block Window (minutes)
@@ -121,11 +134,15 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               max={180}
               value={form.newsPreWindowMinutes}
               onChange={(e) =>
-                setForm({ ...form, newsPreWindowMinutes: Number(e.target.value) || 45 })
+                setForm({
+                  ...form,
+                  newsPreWindowMinutes: Number(e.target.value) || 45,
+                })
               }
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             />
           </div>
+
           <div>
             <label className="text-[10px] uppercase text-[#64748B]">
               Post-News Block Window (minutes)
@@ -136,11 +153,15 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               max={180}
               value={form.newsPostWindowMinutes}
               onChange={(e) =>
-                setForm({ ...form, newsPostWindowMinutes: Number(e.target.value) || 30 })
+                setForm({
+                  ...form,
+                  newsPostWindowMinutes: Number(e.target.value) || 30,
+                })
               }
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             />
           </div>
+
           <div>
             <label className="text-[10px] uppercase text-[#64748B]">
               Default Account Balance
@@ -150,11 +171,15 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               min={50}
               value={form.accountBalance}
               onChange={(e) =>
-                setForm({ ...form, accountBalance: Number(e.target.value) || 10000 })
+                setForm({
+                  ...form,
+                  accountBalance: Number(e.target.value) || 10000,
+                })
               }
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             />
           </div>
+
           <div>
             <label className="text-[10px] uppercase text-[#64748B]">
               Preferred Market Data Provider
@@ -170,7 +195,9 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
               className="mt-1 w-full rounded border border-[#232938] bg-[#0B0D12] px-2.5 py-2 font-mono text-white"
             >
               <option value="biquote">BiQuote (Primary • No Key Required)</option>
-              <option value="twelvedata">Twelve Data (Requires TWELVE_DATA_API_KEY)</option>
+              <option value="twelvedata">
+                Twelve Data (Requires TWELVE_DATA_API_KEY)
+              </option>
             </select>
           </div>
         </div>
@@ -187,12 +214,16 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
             />
             Strict Dead Zone Protection (blocks off-peak low-volatility Sydney-only transitions)
           </label>
+
           <label className="flex items-center gap-2">
             <input
               type="checkbox"
               checked={form.newsMediumImpactFilter}
               onChange={(e) =>
-                setForm({ ...form, newsMediumImpactFilter: e.target.checked })
+                setForm({
+                  ...form,
+                  newsMediumImpactFilter: e.target.checked,
+                })
               }
               className="accent-white"
             />
@@ -209,6 +240,7 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
             <Save className="h-3.5 w-3.5" />
             {saving ? "Saving..." : "Save Settings"}
           </button>
+
           {feedback && (
             <span className="inline-flex items-center gap-1 text-[11px] text-emerald-300">
               <CheckCircle2 className="h-3.5 w-3.5" />
@@ -235,6 +267,7 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
             >
               <div className="flex items-center justify-between">
                 <span className="font-semibold text-white">{p.name}</span>
+
                 <span
                   className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                     p.configured
@@ -245,15 +278,27 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
                   {p.configured ? "CONFIGURED" : `KEY REQUIRED: ${p.envVarName}`}
                 </span>
               </div>
-              <p className="mt-1 text-[11px] text-[#CBD5E1]">{p.rateLimitSummary}</p>
-              <p className="mt-0.5 text-[11px] text-[#94A3B8]">{p.historicalDepthSummary}</p>
-              <p className="mt-1 text-[10px] text-[#64748B]">{p.licensingAndLimitations}</p>
+
+              <p className="mt-1 text-[11px] text-[#CBD5E1]">
+                {p.rateLimitSummary}
+              </p>
+
+              <p className="mt-0.5 text-[11px] text-[#94A3B8]">
+                {p.historicalDepthSummary}
+              </p>
+
+              <p className="mt-1 text-[10px] text-[#64748B]">
+                {p.licensingAndLimitations}
+              </p>
             </div>
           ))}
 
           <div className="rounded-lg border border-[#1E232E] bg-[#0B0D12] p-3 text-xs">
             <div className="flex items-center justify-between">
-              <span className="font-semibold text-white">Marketaux Financial News API</span>
+              <span className="font-semibold text-white">
+                Marketaux Financial News API
+              </span>
+
               <span
                 className={`rounded px-1.5 py-0.5 font-mono text-[10px] font-bold ${
                   marketauxConfigured
@@ -261,11 +306,16 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
                     : "bg-[#151922] text-[#94A3B8]"
                 }`}
               >
-                {marketauxConfigured ? "CONFIGURED" : "OPTIONAL: MARKETAUX_API_KEY"}
+                {marketauxConfigured
+                  ? "CONFIGURED"
+                  : "OPTIONAL: MARKETAUX_API_KEY"}
               </span>
             </div>
+
             <p className="mt-1 text-[11px] text-[#94A3B8]">
-              Free tier: 100 requests/day, 3 articles per request. Official Fed, ECB, BoE, BoJ RSS feeds and BiQuote 54-country economic calendar run free with zero API key.
+              Free tier: 100 requests/day, 3 articles per request. Official Fed,
+              ECB, BoE, BoJ RSS feeds and BiQuote 54-country economic calendar
+              run free with zero API key.
             </p>
           </div>
         </div>
@@ -275,8 +325,12 @@ export default function SettingsPanel({ settings, onSaved }: Props) {
             <ShieldCheck className="h-4 w-4 text-emerald-400" />
             Strict Non-Execution & Transparency Policy
           </div>
+
           <p className="mt-1 text-[11px] leading-relaxed text-[#94A3B8]">
-            WHITE AI is an analytical intelligence and manual signal-evaluation terminal ONLY. It has zero broker order-execution endpoints, zero live account trading permissions, and zero paid LLM decision dependencies. All API secrets remain strictly server-side.
+            WHITE AI is an analytical intelligence and manual signal-evaluation
+            terminal ONLY. It has zero broker order-execution endpoints, zero
+            live account trading permissions, and zero paid LLM decision
+            dependencies. All API secrets remain strictly server-side.
           </p>
         </div>
       </div>
