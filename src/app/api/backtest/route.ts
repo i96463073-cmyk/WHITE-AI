@@ -1,6 +1,7 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { backtestRuns } from "@/db/schema";
 import { desc } from "drizzle-orm";
 import {
@@ -35,11 +36,14 @@ function getHigherTfFor(tf: Timeframe): Timeframe {
 
 export async function GET() {
   try {
+    const db = await getDb();
+
     const runs = await db
       .select()
       .from(backtestRuns)
       .orderBy(desc(backtestRuns.createdAt))
       .limit(25);
+
     return NextResponse.json({ ok: true, runs });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to load backtest runs";
@@ -49,11 +53,18 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
   try {
+    const db = await getDb();
+
     const body = await request.json();
     const parsed = backtestRequestSchema.safeParse(body);
+
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: "Invalid backtest parameters", details: parsed.error.flatten() },
+        {
+          ok: false,
+          error: "Invalid backtest parameters",
+          details: parsed.error.flatten(),
+        },
         { status: 400 }
       );
     }
@@ -68,7 +79,12 @@ export async function POST(request: NextRequest) {
         settings.preferredProvider,
         500
       ),
-      getVerifiedCandles(parsed.data.symbol, htf, settings.preferredProvider, 500),
+      getVerifiedCandles(
+        parsed.data.symbol,
+        htf,
+        settings.preferredProvider,
+        500
+      ),
     ]);
 
     if (primaryFeed.candles.length < 40) {
