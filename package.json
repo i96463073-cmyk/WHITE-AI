@@ -25,6 +25,7 @@
   },
   "devDependencies": {
     "@opennextjs/cloudflare": "latest",
+    "@cloudflare/workers-types": "latest",
     "@tailwindcss/postcss": "4.1.17",
     "@types/node": "22.19.15",
     "@types/react": "19.2.14",
