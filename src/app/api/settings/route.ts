@@ -1,6 +1,7 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { terminalSettings } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import { getOrInitSettings } from "@/db/defaults";
@@ -24,6 +25,7 @@ const updateSettingsSchema = z.object({
 export async function GET() {
   try {
     const settings = await getOrInitSettings();
+
     return NextResponse.json({
       ok: true,
       settings,
@@ -44,6 +46,7 @@ export async function PUT(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = updateSettingsSchema.safeParse(body);
+
     if (!parsed.success) {
       return NextResponse.json(
         { ok: false, error: "Invalid settings", details: parsed.error.flatten() },
@@ -51,7 +54,10 @@ export async function PUT(request: NextRequest) {
       );
     }
 
+    const db = await getDb();
+
     await getOrInitSettings();
+
     const rows = await db.select().from(terminalSettings).limit(1);
     const d = parsed.data;
 
@@ -75,6 +81,7 @@ export async function PUT(request: NextRequest) {
     }
 
     const updated = await getOrInitSettings();
+
     return NextResponse.json({ ok: true, settings: updated });
   } catch (err) {
     const msg = err instanceof Error ? err.message : "Failed to save settings";
