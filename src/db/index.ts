@@ -1,6 +1,6 @@
 
-import { drizzle } from "drizzle-orm/d1";
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { drizzle } from "drizzle-orm/d1";
 import * as schema from "./schema";
 
 export async function getDb() {
@@ -8,7 +8,9 @@ export async function getDb() {
     async: true,
   });
 
+  if (!env.DB) {
+    throw new Error("WHITE AI D1 database is not configured");
+  }
+
   return drizzle(env.DB, { schema });
 }
-
-export const db = getDb();
