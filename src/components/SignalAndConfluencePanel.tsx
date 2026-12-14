@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useState } from "react";
@@ -97,7 +98,7 @@ export default function SignalAndConfluencePanel({
       } else if (json.duplicate) {
         setSaveFeedback("Already logged in Signal History (duplicate guard active).");
       } else {
-        setSaveFeedback("Signal recorded to PostgreSQL Signal History.");
+        setSaveFeedback("Signal recorded to Cloudflare D1 Signal History.");
         onSignalRecorded();
       }
     } catch {
