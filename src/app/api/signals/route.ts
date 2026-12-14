@@ -1,6 +1,7 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { signals } from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import { computeLivePerformance } from "@/brain/performance-review";
@@ -41,6 +42,8 @@ const createSignalSchema = z.object({
 
 export async function GET() {
   try {
+    const db = await getDb();
+
     const rows = await db
       .select()
       .from(signals)
@@ -64,6 +67,7 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     const parsed = createSignalSchema.safeParse(body);
+
     if (!parsed.success) {
       return NextResponse.json(
         { ok: false, error: "Invalid signal payload", details: parsed.error.flatten() },
@@ -71,8 +75,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const db = await getDb();
     const data = parsed.data;
-    // Duplicate-signal protection: 30-minute bucket per instrument + timeframe + direction + rounded entry
+
     const bucket30m = Math.floor(Date.now() / (30 * 60 * 1000));
     const entryTag = data.entryPrice !== null ? data.entryPrice.toFixed(4) : "none";
     const dedupeKey = `${data.instrument}:${data.timeframe}:${data.direction}:${entryTag}:${bucket30m}`;
