@@ -1,6 +1,5 @@
--- WHITE AI — Cloudflare D1 (SQLite) Migration Schema
--- Mirrors src/db/schema.ts (PostgreSQL) for Cloudflare D1 deployments.
--- Apply with: wrangler d1 migrations apply white-ai-db --remote
+
+-- WHITE AI — Cloudflare D1 SQLite Migration
 
 CREATE TABLE IF NOT EXISTS signals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -33,8 +32,8 @@ CREATE TABLE IF NOT EXISTS signals (
   outcome TEXT NOT NULL DEFAULT 'OPEN',
   outcome_r REAL,
   notes TEXT,
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  resolved_at TEXT
+  created_at INTEGER NOT NULL DEFAULT (unixepoch()),
+  resolved_at INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS backtest_runs (
@@ -65,7 +64,7 @@ CREATE TABLE IF NOT EXISTS backtest_runs (
   equity_curve TEXT NOT NULL,
   trades_json TEXT NOT NULL,
   methodology_notes TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 
 CREATE TABLE IF NOT EXISTS strategy_versions (
@@ -79,7 +78,7 @@ CREATE TABLE IF NOT EXISTS strategy_versions (
   backtest_avg_rr REAL,
   backtest_max_dd REAL,
   change_rationale TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
 
 CREATE TABLE IF NOT EXISTS terminal_settings (
@@ -95,5 +94,5 @@ CREATE TABLE IF NOT EXISTS terminal_settings (
   dead_zone_strict_mode INTEGER NOT NULL DEFAULT 1,
   preferred_provider TEXT NOT NULL DEFAULT 'biquote',
   active_strategy_version TEXT NOT NULL DEFAULT 'v1.0.0',
-  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  updated_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
