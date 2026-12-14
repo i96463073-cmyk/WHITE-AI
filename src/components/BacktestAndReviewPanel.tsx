@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
@@ -636,7 +637,7 @@ export default function BacktestAndReviewPanel({
         {/* Saved Backtest Runs Table */}
         <div className="terminal-card p-4">
           <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-            Saved Historical Backtest Runs (PostgreSQL)
+            Saved Historical Backtest Runs (Cloudflare D1)
           </h3>
           <div className="mt-3 overflow-x-auto">
             <table className="w-full text-left text-xs">
