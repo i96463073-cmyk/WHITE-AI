@@ -35,61 +35,53 @@ export const DEFAULT_STRATEGY_PARAMETERS: StrategyParameters = {
 };
 
 export async function getOrInitSettings(): Promise<TerminalSettingsData> {
-  try {
-    const db = await getDb();
+  const db = await getDb();
 
-    const rows = await db.select().from(terminalSettings).limit(1);
+  const rows = await db.select().from(terminalSettings).limit(1);
 
-    if (rows.length > 0) {
-      const row = rows[0];
+  if (rows.length > 0) {
+    const row = rows[0];
 
-      return {
-        accountBalance: row.accountBalance,
-        accountCurrency:
-          (row.accountCurrency as TerminalSettingsData["accountCurrency"]) || "USD",
-        defaultRiskPercent: row.defaultRiskPercent,
-        minConfluenceThreshold: row.minConfluenceThreshold,
-        minRiskReward: row.minRiskReward,
-        newsPreWindowMinutes: row.newsPreWindowMinutes,
-        newsPostWindowMinutes: row.newsPostWindowMinutes,
-        newsMediumImpactFilter: row.newsMediumImpactFilter,
-        deadZoneStrictMode: row.deadZoneStrictMode,
-        preferredProvider:
-          row.preferredProvider === "twelvedata" ? "twelvedata" : "biquote",
-        activeStrategyVersion: row.activeStrategyVersion,
-      };
-    }
-
-    await db.insert(terminalSettings).values(DEFAULT_SETTINGS);
-
-    return DEFAULT_SETTINGS;
-  } catch {
-    return DEFAULT_SETTINGS;
+    return {
+      accountBalance: row.accountBalance,
+      accountCurrency:
+        (row.accountCurrency as TerminalSettingsData["accountCurrency"]) || "USD",
+      defaultRiskPercent: row.defaultRiskPercent,
+      minConfluenceThreshold: row.minConfluenceThreshold,
+      minRiskReward: row.minRiskReward,
+      newsPreWindowMinutes: row.newsPreWindowMinutes,
+      newsPostWindowMinutes: row.newsPostWindowMinutes,
+      newsMediumImpactFilter: row.newsMediumImpactFilter,
+      deadZoneStrictMode: row.deadZoneStrictMode,
+      preferredProvider:
+        row.preferredProvider === "twelvedata" ? "twelvedata" : "biquote",
+      activeStrategyVersion: row.activeStrategyVersion,
+    };
   }
+
+  await db.insert(terminalSettings).values(DEFAULT_SETTINGS);
+
+  return DEFAULT_SETTINGS;
 }
 
 export async function ensureBaselineStrategyVersion(): Promise<void> {
-  try {
-    const db = await getDb();
+  const db = await getDb();
 
-    const existing = await db
-      .select()
-      .from(strategyVersions)
-      .where(eq(strategyVersions.version, "v1.0.0"))
-      .limit(1);
+  const existing = await db
+    .select()
+    .from(strategyVersions)
+    .where(eq(strategyVersions.version, "v1.0.0"))
+    .limit(1);
 
-    if (existing.length === 0) {
-      await db.insert(strategyVersions).values({
-        version: "v1.0.0",
-        name: "Institutional MTF SMC Baseline",
-        description:
-          "Baseline deterministic Forex & Gold engine combining higher-timeframe structure, liquidity sweeps, displacement-validated Order Blocks & FVGs, Kenya-time session dead-zone filtering, and news protection.",
-        parametersJson: DEFAULT_STRATEGY_PARAMETERS,
-        isActive: true,
-        changeRationale: "Initial validated baseline release.",
-      });
-    }
-  } catch {
-    // Database may not yet be migrated during build; ignore gracefully.
+  if (existing.length === 0) {
+    await db.insert(strategyVersions).values({
+      version: "v1.0.0",
+      name: "Institutional MTF SMC Baseline",
+      description:
+        "Baseline deterministic Forex & Gold engine combining higher-timeframe structure, liquidity sweeps, displacement-validated Order Blocks & FVGs, Kenya-time session dead-zone filtering, and news protection.",
+      parametersJson: DEFAULT_STRATEGY_PARAMETERS,
+      isActive: true,
+      changeRationale: "Initial validated baseline release.",
+    });
   }
 }
