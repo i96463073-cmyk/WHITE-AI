@@ -3,7 +3,7 @@
 
 CREATE TABLE IF NOT EXISTS signals (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  dedupe_key TEXT NOT NULL UNIQUE,
+  dedupe_key TEXT NOT NULL,
   instrument TEXT NOT NULL,
   timeframe TEXT NOT NULL,
   direction TEXT NOT NULL,
@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS signals (
   created_at INTEGER NOT NULL DEFAULT (unixepoch()),
   resolved_at INTEGER
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS signals_dedupe_key_idx
+ON signals(dedupe_key);
 
 CREATE TABLE IF NOT EXISTS backtest_runs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -69,7 +72,7 @@ CREATE TABLE IF NOT EXISTS backtest_runs (
 
 CREATE TABLE IF NOT EXISTS strategy_versions (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  version TEXT NOT NULL UNIQUE,
+  version TEXT NOT NULL,
   name TEXT NOT NULL,
   description TEXT NOT NULL,
   parameters_json TEXT NOT NULL,
@@ -80,6 +83,9 @@ CREATE TABLE IF NOT EXISTS strategy_versions (
   change_rationale TEXT NOT NULL,
   created_at INTEGER NOT NULL DEFAULT (unixepoch())
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS strategy_versions_version_idx
+ON strategy_versions(version);
 
 CREATE TABLE IF NOT EXISTS terminal_settings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
