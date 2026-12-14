@@ -1,6 +1,6 @@
 
 name = "white-ai"
-main = ".open-next/worker.js"
+main = "custom-worker.ts"
 compatibility_date = "2026-11-26"
 compatibility_flags = ["nodejs_compat"]
 upload_source_maps = true
@@ -21,3 +21,6 @@ binding = "DB"
 database_name = "white-ai-db"
 database_id = "130a3e4e-476b-4311-aa81-6bb1987006c1"
 migrations_dir = "database/migrations"
+
+[triggers]
+crons = ["*/5 * * * *"]
