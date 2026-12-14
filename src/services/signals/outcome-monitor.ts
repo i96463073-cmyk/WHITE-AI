@@ -1,5 +1,6 @@
 
-import { getDb } from "@/db";
+import { drizzle } from "drizzle-orm/d1";
+import * as schema from "@/db/schema";
 import { signals } from "@/db/schema";
 import { eq } from "drizzle-orm";
 import {
@@ -17,7 +18,9 @@ type MonitorResult = {
   skipped: number;
 };
 
-export async function monitorSignalOutcomes(): Promise<MonitorResult> {
+export async function monitorSignalOutcomes(
+  database: D1Database
+): Promise<MonitorResult> {
   const result: MonitorResult = {
     checked: 0,
     tp1Recorded: 0,
@@ -27,7 +30,7 @@ export async function monitorSignalOutcomes(): Promise<MonitorResult> {
     skipped: 0,
   };
 
-  const db = await getDb();
+  const db = drizzle(database, { schema });
 
   const openSignals = await db
     .select()
@@ -49,10 +52,15 @@ export async function monitorSignalOutcomes(): Promise<MonitorResult> {
     ),
   ] as SupportedSymbol[];
 
-  // Fetch one verified M1 candle feed per instrument.
   const candleFeeds = await Promise.all(
     symbols.map(async (symbol) => {
-      const feed = await getVerifiedCandles(symbol, "M1", "biquote", 300);
+      const feed = await getVerifiedCandles(
+        symbol,
+        "M1",
+        "biquote",
+        300
+      );
+
       return [symbol, feed] as const;
     })
   );
@@ -64,11 +72,10 @@ export async function monitorSignalOutcomes(): Promise<MonitorResult> {
 
     if (
       !validSymbols.has(signal.instrument) ||
-      !signal.entryPrice ||
-      !signal.stopLoss ||
+      signal.entryPrice == null ||
+      signal.stopLoss == null ||
       signal.tp3 == null ||
-      !signal.createdAt ||
-      (signal.direction !== "BUY" && signal.direction !== "SELL")
+      signal.direction !== "BUY" && signal.direction !== "SELL"
     ) {
       result.skipped++;
       continue;
@@ -78,7 +85,6 @@ export async function monitorSignalOutcomes(): Promise<MonitorResult> {
       signal.instrument as SupportedSymbol
     );
 
-    // Never resolve signals using invalid or stale market data.
     if (
       !feed ||
       feed.error ||
@@ -148,8 +154,8 @@ export async function monitorSignalOutcomes(): Promise<MonitorResult> {
         result.tp2Recorded++;
       }
 
-      // If both final levels occur in one candle,
-      // their actual order cannot be verified.
+      // Do not guess which level was hit first
+      // when TP3 and SL occur in the same candle.
       if (stopHit && tp3Hit) {
         ambiguous = true;
         break;
