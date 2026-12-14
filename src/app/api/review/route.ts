@@ -1,7 +1,13 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
-import { backtestRuns, signals, strategyVersions, terminalSettings } from "@/db/schema";
+import { getDb } from "@/db";
+import {
+  backtestRuns,
+  signals,
+  strategyVersions,
+  terminalSettings,
+} from "@/db/schema";
 import { desc, eq } from "drizzle-orm";
 import {
   buildSelfImprovementReview,
@@ -29,7 +35,10 @@ const createVersionSchema = z.object({
 
 export async function GET() {
   try {
+    const db = await getDb();
+
     await ensureBaselineStrategyVersion();
+
     const [signalRows, btRows, versions] = await Promise.all([
       db.select().from(signals).orderBy(desc(signals.createdAt)).limit(300),
       db.select().from(backtestRuns).orderBy(desc(backtestRuns.createdAt)).limit(50),
@@ -37,13 +46,18 @@ export async function GET() {
     ]);
 
     const liveStats = computeLivePerformance(signalRows);
+
     const resolvedRows = signalRows.filter(
-      (r) => r.outcome === "WIN" || r.outcome === "LOSS" || r.outcome === "BREAKEVEN"
+      (r) =>
+        r.outcome === "WIN" ||
+        r.outcome === "LOSS" ||
+        r.outcome === "BREAKEVEN"
     );
 
     const oosMetrics = btRows
       .map((r) => r.outOfSampleMetrics as BacktestSegmentMetrics)
       .filter((m) => m && m.totalTrades > 0);
+
     const isMetrics = btRows
       .map((r) => r.inSampleMetrics as BacktestSegmentMetrics)
       .filter((m) => m && m.totalTrades > 0);
@@ -54,7 +68,8 @@ export async function GET() {
         oosMetrics.length > 0
           ? Number(
               (
-                oosMetrics.reduce((s, m) => s + m.winRate, 0) / oosMetrics.length
+                oosMetrics.reduce((s, m) => s + m.winRate, 0) /
+                oosMetrics.length
               ).toFixed(1)
             )
           : null,
@@ -62,7 +77,8 @@ export async function GET() {
         oosMetrics.length > 0
           ? Number(
               (
-                oosMetrics.reduce((s, m) => s + m.expectancyR, 0) / oosMetrics.length
+                oosMetrics.reduce((s, m) => s + m.expectancyR, 0) /
+                oosMetrics.length
               ).toFixed(2)
             )
           : null,
@@ -70,7 +86,8 @@ export async function GET() {
         isMetrics.length > 0
           ? Number(
               (
-                isMetrics.reduce((s, m) => s + m.expectancyR, 0) / isMetrics.length
+                isMetrics.reduce((s, m) => s + m.expectancyR, 0) /
+                isMetrics.length
               ).toFixed(2)
             )
           : null,
@@ -98,20 +115,29 @@ export async function GET() {
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
+
     const parsed = createVersionSchema.safeParse(body);
+
     if (!parsed.success) {
       return NextResponse.json(
-        { ok: false, error: "Invalid strategy version payload", details: parsed.error.flatten() },
+        {
+          ok: false,
+          error: "Invalid strategy version payload",
+          details: parsed.error.flatten(),
+        },
         { status: 400 }
       );
     }
 
+    const db = await getDb();
     const d = parsed.data;
+
     const existing = await db
       .select()
       .from(strategyVersions)
       .where(eq(strategyVersions.version, d.version))
       .limit(1);
+
     if (existing.length > 0) {
       return NextResponse.json(
         { ok: false, error: `Strategy version ${d.version} already exists.` },
@@ -142,7 +168,9 @@ export async function POST(request: NextRequest) {
 
     if (d.activate) {
       await getOrInitSettings();
+
       const rows = await db.select().from(terminalSettings).limit(1);
+
       if (rows.length > 0) {
         await db
           .update(terminalSettings)
@@ -157,9 +185,14 @@ export async function POST(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ ok: true, strategyVersion: created }, { status: 201 });
+    return NextResponse.json(
+      { ok: true, strategyVersion: created },
+      { status: 201 }
+    );
   } catch (err) {
-    const msg = err instanceof Error ? err.message : "Failed to save strategy version";
+    const msg =
+      err instanceof Error ? err.message : "Failed to save strategy version";
+
     return NextResponse.json({ ok: false, error: msg }, { status: 500 });
   }
 }
