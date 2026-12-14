@@ -1,5 +1,6 @@
 
 import { getDb } from "@/db";
+import { sql } from "drizzle-orm";
 
 export const dynamic = "force-dynamic";
 
@@ -7,7 +8,7 @@ export async function GET() {
   try {
     const db = await getDb();
 
-    await db.run("SELECT 1");
+    await db.run(sql`SELECT 1`);
 
     return Response.json({
       ok: true,
@@ -21,7 +22,9 @@ export async function GET() {
         database: "Cloudflare D1",
         status: "error",
         message:
-          error instanceof Error ? error.message : "Database connection failed",
+          error instanceof Error
+            ? error.message
+            : "Database connection failed",
       },
       { status: 500 }
     );
