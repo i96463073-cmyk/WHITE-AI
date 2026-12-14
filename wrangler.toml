@@ -1,5 +1,5 @@
 
-name = "white-ai-terminal"
+name = "white-ai"
 main = ".open-next/worker.js"
 compatibility_date = "2026-11-26"
 compatibility_flags = ["nodejs_compat"]
@@ -19,5 +19,5 @@ DEFAULT_DATA_PROVIDER = "biquote"
 [[d1_databases]]
 binding = "DB"
 database_name = "white-ai-db"
-database_id = "PASTE_FULL_DATABASE_ID_HERE"
+database_id = "130a3e4e-476b-4311-aa81-6bb1987006c1"
 migrations_dir = "database/migrations"
