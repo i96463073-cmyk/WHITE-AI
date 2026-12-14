@@ -1,3 +1,4 @@
+
 "use client";
 
 import React, { useEffect, useState, useCallback } from "react";
@@ -90,7 +91,7 @@ export default function SignalHistoryPanel({ refreshTrigger }: Props) {
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-white" />
             <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
-              Live Signal Performance (PostgreSQL Audited)
+              Live Signal Performance (Cloudflare D1 Audited)
             </h3>
           </div>
           <button
