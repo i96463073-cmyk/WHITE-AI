@@ -1,6 +1,7 @@
+
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { db } from "@/db";
+import { getDb } from "@/db";
 import { signals } from "@/db/schema";
 import { eq } from "drizzle-orm";
 
@@ -19,12 +20,17 @@ export async function PATCH(
   try {
     const { id } = await context.params;
     const numericId = Number(id);
+
     if (!Number.isInteger(numericId) || numericId <= 0) {
-      return NextResponse.json({ ok: false, error: "Invalid signal ID" }, { status: 400 });
+      return NextResponse.json(
+        { ok: false, error: "Invalid signal ID" },
+        { status: 400 }
+      );
     }
 
     const body = await request.json();
     const parsed = updateOutcomeSchema.safeParse(body);
+
     if (!parsed.success) {
       return NextResponse.json(
         { ok: false, error: "Invalid outcome payload", details: parsed.error.flatten() },
@@ -32,16 +38,23 @@ export async function PATCH(
       );
     }
 
+    const db = await getDb();
+
     const existing = await db
       .select()
       .from(signals)
       .where(eq(signals.id, numericId))
       .limit(1);
+
     if (existing.length === 0) {
-      return NextResponse.json({ ok: false, error: "Signal not found" }, { status: 404 });
+      return NextResponse.json(
+        { ok: false, error: "Signal not found" },
+        { status: 404 }
+      );
     }
 
     const row = existing[0];
+
     const defaultR =
       parsed.data.outcome === "WIN"
         ? row.riskRewardRatio ?? 1.8
