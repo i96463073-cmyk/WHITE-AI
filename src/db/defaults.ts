@@ -1,6 +1,10 @@
-import { db } from "@/db";
+
+import { getDb } from "@/db";
 import { strategyVersions, terminalSettings } from "@/db/schema";
-import type { StrategyParameters, TerminalSettingsData } from "@/shared/types/trading";
+import type {
+  StrategyParameters,
+  TerminalSettingsData,
+} from "@/shared/types/trading";
 import { eq } from "drizzle-orm";
 
 export const DEFAULT_SETTINGS: TerminalSettingsData = {
@@ -32,12 +36,17 @@ export const DEFAULT_STRATEGY_PARAMETERS: StrategyParameters = {
 
 export async function getOrInitSettings(): Promise<TerminalSettingsData> {
   try {
+    const db = await getDb();
+
     const rows = await db.select().from(terminalSettings).limit(1);
+
     if (rows.length > 0) {
       const row = rows[0];
+
       return {
         accountBalance: row.accountBalance,
-        accountCurrency: (row.accountCurrency as TerminalSettingsData["accountCurrency"]) || "USD",
+        accountCurrency:
+          (row.accountCurrency as TerminalSettingsData["accountCurrency"]) || "USD",
         defaultRiskPercent: row.defaultRiskPercent,
         minConfluenceThreshold: row.minConfluenceThreshold,
         minRiskReward: row.minRiskReward,
@@ -45,24 +54,14 @@ export async function getOrInitSettings(): Promise<TerminalSettingsData> {
         newsPostWindowMinutes: row.newsPostWindowMinutes,
         newsMediumImpactFilter: row.newsMediumImpactFilter,
         deadZoneStrictMode: row.deadZoneStrictMode,
-        preferredProvider: row.preferredProvider === "twelvedata" ? "twelvedata" : "biquote",
+        preferredProvider:
+          row.preferredProvider === "twelvedata" ? "twelvedata" : "biquote",
         activeStrategyVersion: row.activeStrategyVersion,
       };
     }
 
-    await db.insert(terminalSettings).values({
-      accountBalance: DEFAULT_SETTINGS.accountBalance,
-      accountCurrency: DEFAULT_SETTINGS.accountCurrency,
-      defaultRiskPercent: DEFAULT_SETTINGS.defaultRiskPercent,
-      minConfluenceThreshold: DEFAULT_SETTINGS.minConfluenceThreshold,
-      minRiskReward: DEFAULT_SETTINGS.minRiskReward,
-      newsPreWindowMinutes: DEFAULT_SETTINGS.newsPreWindowMinutes,
-      newsPostWindowMinutes: DEFAULT_SETTINGS.newsPostWindowMinutes,
-      newsMediumImpactFilter: DEFAULT_SETTINGS.newsMediumImpactFilter,
-      deadZoneStrictMode: DEFAULT_SETTINGS.deadZoneStrictMode,
-      preferredProvider: DEFAULT_SETTINGS.preferredProvider,
-      activeStrategyVersion: DEFAULT_SETTINGS.activeStrategyVersion,
-    });
+    await db.insert(terminalSettings).values(DEFAULT_SETTINGS);
+
     return DEFAULT_SETTINGS;
   } catch {
     return DEFAULT_SETTINGS;
@@ -71,11 +70,14 @@ export async function getOrInitSettings(): Promise<TerminalSettingsData> {
 
 export async function ensureBaselineStrategyVersion(): Promise<void> {
   try {
+    const db = await getDb();
+
     const existing = await db
       .select()
       .from(strategyVersions)
       .where(eq(strategyVersions.version, "v1.0.0"))
       .limit(1);
+
     if (existing.length === 0) {
       await db.insert(strategyVersions).values({
         version: "v1.0.0",
@@ -88,6 +90,6 @@ export async function ensureBaselineStrategyVersion(): Promise<void> {
       });
     }
   } catch {
-    // Database may not yet be migrated during build; ignore gracefully
+    // Database may not yet be migrated during build; ignore gracefully.
   }
 }
