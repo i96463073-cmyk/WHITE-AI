@@ -23,6 +23,11 @@ export const signals = sqliteTable(
     tp1: real("tp1"),
     tp2: real("tp2"),
     tp3: real("tp3"),
+
+    // Records when TP milestones are reached
+    tp1HitAt: integer("tp1_hit_at", { mode: "timestamp" }),
+    tp2HitAt: integer("tp2_hit_at", { mode: "timestamp" }),
+
     riskRewardRatio: real("risk_reward_ratio"),
     htfBias: text("htf_bias").notNull(),
     ltfConfirmation: text("ltf_confirmation").notNull(),
@@ -40,7 +45,9 @@ export const signals = sqliteTable(
     outcome: text("outcome").notNull().default("OPEN"),
     outcomeR: real("outcome_r"),
     notes: text("notes"),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
     resolvedAt: integer("resolved_at", { mode: "timestamp" }),
   },
   (table) => [
@@ -76,7 +83,9 @@ export const backtestRuns = sqliteTable("backtest_runs", {
   equityCurve: text("equity_curve", { mode: "json" }).notNull(),
   tradesJson: text("trades_json", { mode: "json" }).notNull(),
   methodologyNotes: text("methodology_notes", { mode: "json" }).notNull(),
-  createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  createdAt: integer("created_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
 
 export const strategyVersions = sqliteTable(
@@ -92,7 +101,9 @@ export const strategyVersions = sqliteTable(
     backtestAvgRR: real("backtest_avg_rr"),
     backtestMaxDD: real("backtest_max_dd"),
     changeRationale: text("change_rationale").notNull(),
-    createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
   },
   (table) => [
     uniqueIndex("strategy_versions_version_idx").on(table.version),
@@ -108,9 +119,15 @@ export const terminalSettings = sqliteTable("terminal_settings", {
   minRiskReward: real("min_risk_reward").notNull().default(1.8),
   newsPreWindowMinutes: integer("news_pre_window_minutes").notNull().default(45),
   newsPostWindowMinutes: integer("news_post_window_minutes").notNull().default(30),
-  newsMediumImpactFilter: integer("news_medium_impact_filter", { mode: "boolean" }).notNull().default(false),
-  deadZoneStrictMode: integer("dead_zone_strict_mode", { mode: "boolean" }).notNull().default(true),
+  newsMediumImpactFilter: integer("news_medium_impact_filter", { mode: "boolean" })
+    .notNull()
+    .default(false),
+  deadZoneStrictMode: integer("dead_zone_strict_mode", { mode: "boolean" })
+    .notNull()
+    .default(true),
   preferredProvider: text("preferred_provider").notNull().default("biquote"),
   activeStrategyVersion: text("active_strategy_version").notNull().default("v1.0.0"),
-  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
+  updatedAt: integer("updated_at", { mode: "timestamp" })
+    .notNull()
+    .$defaultFn(() => new Date()),
 });
