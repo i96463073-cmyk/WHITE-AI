@@ -5,6 +5,10 @@ declare global {
   interface CloudflareEnv {
     DB: D1Database;
   }
+
+  interface Body {
+    json(): Promise<any>;
+  }
 }
 
 export {};
